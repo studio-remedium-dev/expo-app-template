@@ -1,0 +1,7 @@
+app_identifier("FILL_IN_BUNDLE_ID")   # e.g. com.yourcompany.appname
+team_id("FILL_IN_TEAM_ID")            # 10-char string from developer.apple.com/account
+
+# App Store Connect API auth — configured in Fastfile via env vars:
+#   FASTLANE_API_KEY_ID
+#   FASTLANE_API_KEY_ISSUER_ID
+#   FASTLANE_API_KEY_FILEPATH

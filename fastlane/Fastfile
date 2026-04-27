@@ -1,0 +1,83 @@
+default_platform(:ios)
+
+# Change these to match your app
+APP_NAME    = "AppName"
+SCHEME      = "AppName"
+XCWORKSPACE = "ios/AppName.xcworkspace"
+XCODEPROJ   = "ios/AppName.xcodeproj"
+
+platform :ios do
+
+  before_all do
+    app_store_connect_api_key(
+      key_id:       ENV["FASTLANE_API_KEY_ID"],
+      issuer_id:    ENV["FASTLANE_API_KEY_ISSUER_ID"],
+      key_filepath: ENV["FASTLANE_API_KEY_FILEPATH"],
+    )
+  end
+
+  # ─── Build ──────────────────────────────────────────────────
+  desc "Archive for App Store (does not upload)"
+  lane :build do
+    increment_build_number(
+      build_number: latest_testflight_build_number + 1,
+      xcodeproj: XCODEPROJ,
+    )
+    build_app(
+      workspace:        XCWORKSPACE,
+      scheme:           SCHEME,
+      export_method:    "app-store",
+      output_directory: "./build",
+      output_name:      "#{APP_NAME}.ipa",
+      clean:            true,
+    )
+  end
+
+  # ─── TestFlight ─────────────────────────────────────────────
+  desc "Build + upload to TestFlight"
+  lane :beta do
+    build
+    upload_to_testflight(skip_waiting_for_build_processing: true)
+    UI.success("#{APP_NAME} uploaded to TestFlight!")
+  end
+
+  # ─── App Store ──────────────────────────────────────────────
+  desc "Build + submit for App Store review"
+  lane :release do
+    build
+    deliver(
+      force:                          true,
+      submit_for_review:              true,
+      automatic_release:              true,
+      precheck_include_in_app_purchases: false,
+      submission_information: {
+        add_id_info_uses_idfa:                    false,
+        export_compliance_uses_encryption:         false,
+        export_compliance_encryption_updated:      false,
+      },
+    )
+    UI.success("#{APP_NAME} submitted for App Store review!")
+  end
+
+  # ─── Metadata only ──────────────────────────────────────────
+  desc "Push metadata + screenshots (no build)"
+  lane :metadata do
+    deliver(
+      skip_binary_upload: true,
+      force:              true,
+      precheck_include_in_app_purchases: false,
+    )
+  end
+
+  # ─── Version bump ───────────────────────────────────────────
+  desc "Bump version (type: patch|minor|major)"
+  lane :bump do |options|
+    increment_version_number(
+      bump_type: options[:type] || "patch",
+      xcodeproj: XCODEPROJ,
+    )
+    version = get_version_number(xcodeproj: XCODEPROJ, target: SCHEME)
+    UI.success("Version bumped to #{version}")
+  end
+
+end

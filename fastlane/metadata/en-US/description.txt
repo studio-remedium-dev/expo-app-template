@@ -1,0 +1,10 @@
+Write your App Store description here.
+
+FEATURE ONE
+Describe the main value.
+
+FEATURE TWO
+Describe the second feature.
+
+PRIVATE BY DESIGN
+Describe your privacy stance.
